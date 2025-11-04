@@ -13,8 +13,16 @@ class AuthService {
       const response = await apiClient.post<AuthResponse>('/auth/login', credentials);
       return response.data;
     } catch (error: any) {
-      const errorMessage = error.response?.data?.message || error.message || 'Invalid email or password';
-      throw new Error(errorMessage);
+      // Extract error message from various possible formats
+      const errorMessage = error.response?.data?.message || 
+                          error.response?.data?.error || 
+                          error.message || 
+                          'Invalid email or password';
+      
+      // Preserve the original error response for proper error handling
+      const authError = new Error(errorMessage);
+      (authError as any).response = error.response;
+      throw authError;
     }
   }
 
@@ -23,8 +31,15 @@ class AuthService {
       const response = await apiClient.post<AuthResponse>('/auth/register', credentials);
       return response.data;
     } catch (error: any) {
-      const errorMessage = error.response?.data?.message || error.message || 'Registration failed';
-      throw new Error(errorMessage);
+      const errorMessage = error.response?.data?.message || 
+                         error.response?.data?.error || 
+                         error.message || 
+                         'Registration failed';
+      
+      // Preserve the original error response for proper error handling
+      const authError = new Error(errorMessage);
+      (authError as any).response = error.response;
+      throw authError;
     }
   }
 }

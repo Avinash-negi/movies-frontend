@@ -31,7 +31,12 @@ apiClient.interceptors.response.use(
   (response: AxiosResponse) => response,
   (error: AxiosError) => {
     if (error.response?.status === 401) {
-      if (typeof window !== 'undefined') {
+      // Don't redirect on login/register endpoints - let them handle the error
+      const url = error.config?.url || '';
+      const isAuthEndpoint = url.includes('/auth/login') || url.includes('/auth/register');
+      
+      if (!isAuthEndpoint && typeof window !== 'undefined') {
+        // Only redirect for protected endpoints, not auth endpoints
         localStorage.removeItem('token');
         localStorage.removeItem('user');
         window.location.href = '/login';

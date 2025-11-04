@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, useMemo, useEffect, useRef } from 'react';
+import { useState, useMemo, useRef } from 'react';
 import {
   Box,
   TextField,
@@ -24,86 +24,12 @@ export default function LoginForm() {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [rememberMe, setRememberMe] = useState(false);
-  const [errors, setErrors] = useState<{ email?: string; password?: string; general?: string }>({});
+  const [errors, setErrors] = useState<{ email?: string; password?: string }>({});
   const [backendError, setBackendError] = useState<string | undefined>(undefined);
   const [loading, setLoading] = useState(false);
   const [touched, setTouched] = useState<{ email?: boolean; password?: boolean }>({});
-  const emailRef = useRef(email);
-  const passwordRef = useRef(password);
   const emailInputRef = useRef<HTMLInputElement>(null);
   const passwordInputRef = useRef<HTMLInputElement>(null);
-  const backendErrorRef = useRef<string | undefined>(undefined);
-
-  // Keep refs in sync with state
-  useEffect(() => {
-    emailRef.current = email;
-    passwordRef.current = password;
-  }, [email, password]);
-
-  // Safety net: Ensure values never become empty unexpectedly
-  useEffect(() => {
-    if (!email && emailRef.current) {
-      setEmail(emailRef.current);
-    }
-    if (!password && passwordRef.current) {
-      setPassword(passwordRef.current);
-    }
-  }, [email, password]);
-
-  // Prevent autofill from overwriting values after validation errors
-  useEffect(() => {
-    if (!errors.email && !errors.password) return; // Only monitor when there are errors
-
-    const currentEmail = email;
-    const currentPassword = password;
-
-    const restoreValues = () => {
-      if (emailInputRef.current && currentEmail) {
-        const inputValue = emailInputRef.current.value;
-        if (inputValue !== currentEmail && inputValue) {
-          // Autofill detected - restore our value
-          emailInputRef.current.value = currentEmail;
-          setEmail(currentEmail);
-        }
-      }
-      if (passwordInputRef.current && currentPassword) {
-        const inputValue = passwordInputRef.current.value;
-        if (inputValue !== currentPassword && inputValue) {
-          // Autofill detected - restore our value
-          passwordInputRef.current.value = currentPassword;
-          setPassword(currentPassword);
-        }
-      }
-    };
-
-    // Check immediately and then periodically for a short time
-    restoreValues();
-    const interval = setInterval(restoreValues, 50);
-    
-    // Stop monitoring after 2 seconds to avoid performance issues
-    const timeout = setTimeout(() => {
-      clearInterval(interval);
-    }, 2000);
-
-    return () => {
-      clearInterval(interval);
-      clearTimeout(timeout);
-    };
-  }, [email, password, errors.email, errors.password]);
-
-  // Keep backend error ref in sync and prevent it from being cleared
-  useEffect(() => {
-    if (backendError) {
-      backendErrorRef.current = backendError;
-    }
-  }, [backendError]);
-
-  // Safety net: Restore backend error if it was cleared unexpectedly
-  useEffect(() => {
-    if (backendErrorRef.current && !backendError) {
-      setBackendError(backendErrorRef.current);
-    }
-  }, [backendError]);
 
   const validate = (emailToValidate: string, passwordToValidate: string) => {
     const next: { email?: string; password?: string } = {};
@@ -126,63 +52,35 @@ export default function LoginForm() {
     e.preventDefault();
     e.stopPropagation();
     
-    // Capture current values immediately from form or state
-    const form = e.currentTarget;
-    const formData = new FormData(form);
-    const formEmail = formData.get('email') as string;
-    const formPassword = formData.get('password') as string;
-    
-    // Use form values if available, otherwise fall back to state/refs
-    const currentEmail = formEmail || email || emailRef.current || '';
-    const currentPassword = formPassword || password || passwordRef.current || '';
-    
-    // CRITICAL: Always set values to ensure they're preserved
-    if (currentEmail !== email) {
-      setEmail(currentEmail);
-    }
-    if (currentPassword !== password) {
-      setPassword(currentPassword);
-    }
-    
-    // Validate with the captured values
-    const isValid = validate(currentEmail, currentPassword);
+    // Validate with current values
+    const isValid = validate(email, password);
     
     if (!isValid) {
-      // Ensure values are definitely preserved after validation
-      setEmail(currentEmail);
-      setPassword(currentPassword);
-      // Use requestAnimationFrame to ensure state updates happen
-      requestAnimationFrame(() => {
-        setEmail(currentEmail);
-        setPassword(currentPassword);
-      });
       return;
     }
     
     setLoading(true);
-    // Clear only field validation errors, keep backend error
     setErrors({});
+    setBackendError(undefined);
     
     try {
-      await login(currentEmail, currentPassword, rememberMe);
-      // Clear backend error on successful login
-      backendErrorRef.current = undefined;
+      await login(email, password, rememberMe);
+      // Clear errors on successful login
       setBackendError(undefined);
       setErrors({});
     } catch (error: any) {
-      // Set backend error - this is separate from field errors
-      const errorMessage = error.response?.data?.message || error.message || t('auth.loginFailed');
-      backendErrorRef.current = errorMessage;
+      // Extract error message from various possible formats
+      let errorMessage = t('auth.loginFailed');
+      
+      if (error.response?.data) {
+        errorMessage = error.response.data.message || 
+                      error.response.data.error || 
+                      errorMessage;
+      } else if (error.message) {
+        errorMessage = error.message;
+      }
+      
       setBackendError(errorMessage);
-      // Ensure values are still preserved even after error
-      setEmail(currentEmail);
-      setPassword(currentPassword);
-      // Double-check error persists after state update
-      setTimeout(() => {
-        if (backendErrorRef.current && !backendError) {
-          setBackendError(backendErrorRef.current);
-        }
-      }, 0);
     } finally {
       setLoading(false);
     }
@@ -240,9 +138,6 @@ export default function LoginForm() {
       onReset={(e) => {
         e.preventDefault();
         e.stopPropagation();
-        // Prevent form reset - ensure values are preserved
-        setEmail(email || emailRef.current || '');
-        setPassword(password || passwordRef.current || '');
         return false;
       }}
       id="login-form"
