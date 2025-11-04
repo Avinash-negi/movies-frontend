@@ -1,0 +1,78 @@
+.header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 32px;
+  flex-wrap: wrap;
+  gap: 16px;
+  flex-direction: row;
+}
+
+@media (max-width: 600px) {
+  .header {
+    align-items: flex-start;
+    margin-bottom: 24px;
+    flex-direction: column;
+  }
+}
+
+.titleContainer {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  width: auto;
+  justify-content: flex-start;
+}
+
+@media (max-width: 600px) {
+  .titleContainer {
+    width: 100%;
+    justify-content: space-between;
+  }
+}
+
+.title {
+  font-weight: 600;
+  color: var(--color-white);
+  font-family: sans-serif;
+  font-size: 32px;
+}
+
+@media (max-width: 600px) {
+  .title {
+    font-size: 24px;
+  }
+}
+
+.addButton {
+  background-color: #092C39 !important;
+  color: var(--color-white) !important;
+  width: 40px;
+  height: 40px;
+  padding: 0;
+}
+
+.addButton :global(.MuiIconButton-root) {
+  background-color: #092C39 !important;
+  color: var(--color-white) !important;
+}
+
+.addButton:hover {
+  background-color: rgba(9, 44, 57, 0.8) !important;
+}
+
+.addButton:hover :global(.MuiIconButton-root) {
+  background-color: rgba(9, 44, 57, 0.8) !important;
+}
+
+.addButton :global(.MuiSvgIcon-root) {
+  color: var(--color-white) !important;
+}
+
+@media (max-width: 600px) {
+  .addButton {
+    width: 36px;
+    height: 36px;
+  }
+}
+

@@ -1,0 +1,9 @@
+.title {
+  flex-grow: 1;
+}
+
+.buttonContainer {
+  display: flex;
+  gap: 16px;
+}
+

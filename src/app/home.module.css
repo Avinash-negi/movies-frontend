@@ -1,0 +1,18 @@
+.container {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  min-height: 70vh;
+  gap: 24px;
+}
+
+.description {
+  margin-bottom: 32px;
+}
+
+.buttonContainer {
+  display: flex;
+  gap: 16px;
+}
+

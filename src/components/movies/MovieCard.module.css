@@ -1,0 +1,94 @@
+.card {
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  background-color: #092C39;
+  border-radius: 8px;
+  border: none;
+  box-shadow: none;
+  cursor: pointer;
+  transition: transform 0.2s;
+  overflow: hidden;
+}
+
+.card:hover {
+  transform: translateY(-2px);
+}
+
+.imageContainer {
+  position: relative;
+  width: 100%;
+  padding-top: 150%;
+  background-color: var(--color-gray-background);
+  overflow: hidden;
+  border-radius: 0;
+}
+
+.imageContainer:hover .imageWrapper {
+  transform: scale(1.1);
+}
+
+.imageWrapper {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  transition: transform 0.6s ease;
+}
+
+.imageWrapper img {
+  object-fit: cover;
+}
+
+.emptyPoster {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background-color: var(--color-gray-medium);
+}
+
+.content {
+  flex-grow: 1;
+  padding: 16px;
+  background-color: #092C39;
+}
+
+@media (max-width: 600px) {
+  .content {
+    padding: 12px;
+  }
+}
+
+.title {
+  font-weight: 600;
+  font-size: 1.125rem;
+  color: var(--color-white);
+  margin-bottom: 4px;
+  font-family: sans-serif;
+  line-height: 1.4;
+}
+
+@media (max-width: 600px) {
+  .title {
+    font-size: 1rem;
+  }
+}
+
+.year {
+  color: var(--color-gray-light);
+  font-size: 0.875rem;
+  font-family: sans-serif;
+  line-height: 1.4;
+}
+
+@media (max-width: 600px) {
+  .year {
+    font-size: 0.8rem;
+  }
+}

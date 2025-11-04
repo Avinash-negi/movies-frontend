@@ -1,0 +1,12 @@
+.container {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+
+.content {
+  flex: 1;
+  padding-top: 32px;
+  padding-bottom: 32px;
+}
+
